@@ -12,9 +12,10 @@ const result = await Bun.build({
     "@opentui/core-linux-arm64-musl",
     "@opentui/core-darwin-x64",
     "@opentui/core-darwin-arm64",
+    "@opentui/core-linux-x64",
     "@opentui/core-win32-x64",
     "@opentui/core-win32-arm64",
-  ],
+  ].filter((pkg) => pkg !== `@opentui/core-${process.platform}-${process.arch}`),
   compile: {
     outfile: "./dist/imagegen",
   },

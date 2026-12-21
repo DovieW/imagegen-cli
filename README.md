@@ -6,7 +6,7 @@ Run `imagegen` for the TUI. Use **N** in Library to add a generation. Edit each 
 
 ## Install and build
 
-Linux x86-64 is the initial standalone build target. Ghostty 1.4 is recommended for its complete Kitty graphics implementation; the gallery has also been visually checked on the installed 1.3 development build. Other terminals use OpenTUI's detected image protocol or block rendering. `xdg-open` enables external viewing.
+Published builds target Linux x86-64. On Apple silicon, build locally using native arm64 Node.js and Bun. Ghostty 1.4 is recommended for its complete Kitty graphics implementation; the gallery has also been visually checked on the installed 1.3 development build. Other terminals use OpenTUI's detected image protocol or block rendering. External viewing uses `xdg-open` on Linux and `/usr/bin/open` on macOS.
 
 ```sh
 npm ci
@@ -14,7 +14,8 @@ node node_modules/bun/install.js  # only if your npm blocks Bun's install script
 npm run check
 npm test
 npm run build
-install -Dm755 dist/imagegen ~/.local/bin/imagegen
+mkdir -p ~/.local/bin
+install -m 755 dist/imagegen ~/.local/bin/imagegen
 imagegen doctor
 ```
 
@@ -61,7 +62,7 @@ Midjourney V8.2 is omitted because a usable documented API route was not verifie
 
 ## Credentials
 
-**Authentication** provides masked key entry, loading from a local key file, status, and removal. Keys persist in a separate `imagegen-cli` system-wallet entry. KDE uses KWallet with `python3-dbus`; other Linux desktops use Secret Service and `libsecret-tools`. There is no plaintext fallback. Environment variables override wallet keys. Endpoint configuration for Azure is also available here.
+**Authentication** provides masked key entry, loading from a local key file, status, and removal. Keys persist in a separate `imagegen-cli` system-wallet entry. macOS uses Keychain through Bun.secrets. KDE uses KWallet with `python3-dbus`; other Linux desktops use Secret Service and `libsecret-tools`. There is no plaintext fallback. Environment variables override wallet keys. Endpoint configuration for Azure is also available here.
 
 For CLI setup, use `imagegen auth openai --key-file /path/to/private-key-file`. The key value never appears in command arguments, manifests, or application logs. Keep credential files out of Git. Source-mode Bun may load ignored `.env` files; standalone binaries use the process environment and wallet.
 
