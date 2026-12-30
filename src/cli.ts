@@ -12,7 +12,13 @@ import {
 import { MODELS, modelFor, DEFAULT_MODEL, describeModel } from "./models";
 import { Engine } from "./jobs";
 import { expandBatch, Library, validateInputs } from "./storage";
-import { openExternal, preview, animation, rasterize } from "./viewer";
+import {
+  viewerCommand,
+  openExternal,
+  preview,
+  animation,
+  rasterize,
+} from "./viewer";
 import {
   callEngine,
   dispatch,
@@ -459,7 +465,7 @@ export async function runCli(
         ? { pid: engine.pid, active: engine.active, paused: engine.paused }
         : null,
       credentials,
-      externalViewer: Bun.which("xdg-open"),
+      externalViewer: Bun.which(viewerCommand),
     });
     return;
   }

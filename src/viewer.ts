@@ -56,8 +56,10 @@ export function preview(
     original.dispose();
   }
 }
+export const viewerCommand =
+  process.platform === "darwin" ? "/usr/bin/open" : "xdg-open";
 export async function openExternal(path: string) {
-  const p = Bun.spawn(["xdg-open", path], {
+  const p = Bun.spawn([viewerCommand, path], {
     stdout: "ignore",
     stderr: "ignore",
   });

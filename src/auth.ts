@@ -76,10 +76,43 @@ except Exception:
     sys.exit(2)
 `;
 
+export function macCredentialStore(secrets = Bun.secrets): CredentialStore {
+  const item = (name: AuthProvider) => ({ service: "imagegen-cli", name });
+  return {
+    name: "macOS Keychain",
+    async read(provider) {
+      const raw = await secrets.get(item(provider));
+      if (raw === null) return {};
+      try {
+        const value = JSON.parse(raw);
+        if (!value || typeof value !== "object" || Array.isArray(value))
+          throw new Error();
+        return {
+          key: typeof value.key === "string" ? value.key : undefined,
+          endpoint:
+            typeof value.endpoint === "string" ? value.endpoint : undefined,
+        };
+      } catch {
+        throw new Error(
+          "Invalid imagegen Keychain entry. Replace it in Authentication.",
+        );
+      }
+    },
+    async write(provider, value) {
+      if (!value.key && !value.endpoint) {
+        await secrets.delete(item(provider));
+        return;
+      }
+      await secrets.set({ ...item(provider), value: JSON.stringify(value) });
+    },
+  };
+}
+
 export function systemCredentialStore(
   which = Bun.which,
   execute: SecretCommand = secretCommand,
 ): CredentialStore {
+  if (process.platform === "darwin") return macCredentialStore();
   const kwallet = which("kwallet-query") || which("kwallet6-query");
   const python = which("/usr/bin/python3") || which("python3");
   const secretTool = which("secret-tool");
